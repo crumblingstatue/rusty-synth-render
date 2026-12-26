@@ -56,9 +56,39 @@ fn main() {
             .unwrap();
         eprint!(
             "[{}] {}/{}\r",
-            file_name.display(),
+            string_fitting_len(&file_name.to_string_lossy(), 48),
             FfmpegTimeFmt(seq.get_position()),
             FfmpegTimeFmt(total_len)
         );
     }
+}
+
+/// Returns a version of `string` that fits `len`, replacing the middle with `...` if necessary
+///
+/// If `len` is smaller or equal to 3, it just returns "..."
+fn string_fitting_len(string: &str, len: usize) -> String {
+    if len <= 3 {
+        return "...".into();
+    }
+
+    // `string` fits, no problem
+    if string.len() <= len {
+        return string.into();
+    }
+
+    let len = len - 3;
+    let prefix_len = len.div_ceil(2);
+    let suffix_len = len / 2;
+    let prefix = &string[..prefix_len];
+    let suffix = &string[string.len() - suffix_len..];
+    [prefix, "...", suffix].concat()
+}
+
+#[test]
+fn test_string_fitting_len() {
+    assert_eq!(string_fitting_len("I am a long string", 10), "I am...ing");
+    assert_eq!(
+        string_fitting_len("I am a long string", 18),
+        "I am a long string"
+    );
 }
